@@ -87,6 +87,7 @@ function MoodGarden({ entries }: { entries: MoodEntry[] }) {
       </div>
       <div className="gardenPlot">
         {entries.map((entry, index) => {
+          // The garden trades clinical axes for a student-friendly view: emoji height = mood, warm ribbon = stress.
           const moodHeight = 8 + ((entry.moodScore - 1) / 9) * 78;
           const stressHeight = 12 + ((entry.stressScore - 1) / 9) * 70;
           const rotate = [-8, 5, -3, 9, -6, 4][index % 6];

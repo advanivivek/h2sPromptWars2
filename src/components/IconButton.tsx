@@ -17,6 +17,7 @@ export function IconButton({ label, icon, onClick, active, disabled, className =
       onClick={onClick}
       disabled={disabled}
       aria-label={label}
+      aria-pressed={typeof active === "boolean" ? active : undefined}
       data-tooltip={label}
     >
       {icon}

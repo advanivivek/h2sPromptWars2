@@ -109,6 +109,7 @@ export class RealtimeSession {
       });
 
       this.localStream.getAudioTracks().forEach((track) => {
+        // Wake standby keeps the WebRTC session warm while preventing student audio from reaching Realtime.
         track.enabled = this.desiredListening;
         pc.addTrack(track, this.localStream as MediaStream);
       });
@@ -147,6 +148,7 @@ export class RealtimeSession {
     this.desiredListening = enabled;
     this.listening = enabled;
     this.localStream?.getAudioTracks().forEach((track) => {
+      // Muting the media track is the privacy boundary between passive wake mode and an active support turn.
       track.enabled = enabled;
     });
     this.callbacks.onStatus(enabled ? "listening" : "sleeping");

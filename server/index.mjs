@@ -155,6 +155,7 @@ const tools = [
 ];
 
 function safetyIdentifier(req) {
+  // Stable, non-identifying safety key: useful for provider-side abuse monitoring without storing student identity.
   const seed = `${process.env.SAFETY_ID_SALT || "local-dev"}:${req.ip || "local"}`;
   return crypto.createHash("sha256").update(seed).digest("hex");
 }
@@ -180,6 +181,7 @@ app.post("/api/realtime/client-secret", async (req, res) => {
     .filter(Boolean)
     .join(" ");
 
+  // The browser receives only a short-lived client secret; the real OpenAI API key stays on this server.
   const sessionConfig = {
     session: {
       type: "realtime",
@@ -191,6 +193,7 @@ app.post("/api/realtime/client-secret", async (req, res) => {
           voice: REALTIME_VOICE
         },
         input: {
+          // Input transcription is required because the Realtime model can understand speech without emitting user text.
           transcription: {
             model: TRANSCRIPTION_MODEL
           },

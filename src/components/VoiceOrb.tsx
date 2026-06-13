@@ -21,6 +21,7 @@ export function VoiceOrb({ status, isListening, isStandby, isPaused, onClick }: 
       }`}
       onClick={onClick}
       aria-label={label}
+      aria-pressed={!isPaused}
     >
       <span className="breathRing breathRingOne" />
       <span className="breathRing breathRingTwo" />

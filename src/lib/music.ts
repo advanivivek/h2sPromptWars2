@@ -34,6 +34,7 @@ type PlayingState = {
   timers: number[];
 };
 
+// Procedural Web Audio keeps the calming tracks instant and offline-friendly for competition demos.
 export class CalmMusicEngine {
   private context: AudioContext | null = null;
   private state: PlayingState | null = null;

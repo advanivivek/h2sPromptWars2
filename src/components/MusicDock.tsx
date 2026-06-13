@@ -21,6 +21,8 @@ export function MusicDock({ tracks, currentTrack, isPlaying, onToggleTrack }: Mu
             type="button"
             className={`trackButton ${active ? "isActive" : ""}`}
             onClick={() => onToggleTrack(track.id)}
+            aria-label={`${active ? "Pause" : "Play"} ${track.title} music`}
+            aria-pressed={active}
             style={{ "--track-color": track.color } as CSSProperties}
           >
             <span className="trackIcon">{active ? <Pause size={16} /> : <Play size={16} />}</span>

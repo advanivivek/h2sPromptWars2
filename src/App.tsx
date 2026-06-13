@@ -13,6 +13,7 @@ import {
 import { CalmMusicEngine, tracks, TrackId } from "./lib/music";
 import { clearProfile, defaultProfile, hasOnboarded, loadProfile, saveProfile, StudentProfile } from "./lib/preferences";
 import { RealtimeSession, RealtimeStatus, ToolCall } from "./lib/realtime";
+import { findWakePhrase } from "./lib/wake";
 import { HistoryView } from "./components/HistoryView";
 import { IconButton } from "./components/IconButton";
 import { MusicDock } from "./components/MusicDock";
@@ -20,8 +21,6 @@ import { Onboarding } from "./components/Onboarding";
 import { VoiceOrb } from "./components/VoiceOrb";
 
 type View = "voice" | "history";
-
-const WAKE_PHRASES = ["hey ori", "hi ori"];
 
 const statusText: Record<RealtimeStatus, string> = {
   idle: "A quiet space is ready.",
@@ -64,6 +63,7 @@ export function App() {
     musicRef.current = new CalmMusicEngine();
   }
 
+  // SpeechRecognition callbacks can fire after React state has changed; these refs keep restart logic current.
   useEffect(() => {
     wakeEnabledRef.current = wakeEnabled;
   }, [wakeEnabled]);
@@ -298,6 +298,7 @@ export function App() {
     recognition.lang = "en-IN";
     wakeRecognitionRef.current = recognition;
 
+    // Wake mode uses the browser recognizer as a lightweight gate. The OpenAI mic track stays muted until this fires.
     recognition.onresult = (event: any) => {
       let transcript = "";
       for (let i = event.resultIndex; i < event.results.length; i += 1) {
@@ -418,8 +419,12 @@ export function App() {
               isPaused={isPaused}
               onClick={toggleListening}
             />
-            <p className="statusLine">{liveStatusText}</p>
-            <p className="wakeLine">{wakeNotice}</p>
+            <p className="statusLine" role="status">
+              {liveStatusText}
+            </p>
+            <p className="wakeLine" aria-live="polite">
+              {wakeNotice}
+            </p>
             <div className="transcriptStack" aria-live="polite">
               <div className="transcriptBubble userTranscript">
                 <span>You</span>
@@ -475,13 +480,4 @@ export function App() {
       ) : null}
     </div>
   );
-}
-
-function findWakePhrase(transcript: string, customPhrase?: string) {
-  const normalized = transcript.toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, " ").replace(/\s+/g, " ").trim();
-  const phrases = [customPhrase, ...WAKE_PHRASES]
-    .filter((phrase): phrase is string => Boolean(phrase))
-    .map((phrase) => phrase.toLowerCase().trim());
-
-  return phrases.find((phrase) => normalized.includes(phrase)) || "";
 }
